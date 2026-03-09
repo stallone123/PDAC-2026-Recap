@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PDAC 2026 — Intelligence Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1f2430;
+    --gold: #d4a843;
+    --gold-dim: #7a5c1a;
+    --silver: #9ea8b8;
+    --copper: #c87941;
+    --green: #3db87a;
+    --red: #e05252;
+    --blue: #4a8fe8;
+    --text: #e8eaf0;
+    --text-dim: #7a8299;
+    --text-muted: #3f4558;
+    --accent: #d4a843;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ────────────────────────────── */
+  header {
+    background: linear-gradient(135deg, #0d0f15 0%, #141920 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .logo-badge {
+    background: var(--gold);
+    color: #000;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 3px;
+    color: var(--text);
+  }
+  .header-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  /* ── HERO ───────────────────────────────── */
+  .hero {
+    background: linear-gradient(180deg, #0d1018 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 32px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: 'PDAC 2026';
+    position: absolute;
+    right: -20px;
+    top: -30px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 160px;
+    color: rgba(212,168,67,0.04);
+    pointer-events: none;
+    letter-spacing: 10px;
+    white-space: nowrap;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 16px;
+    max-width: 1400px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .stat-card:hover { border-color: var(--gold-dim); transform: translateY(-1px); }
+  .stat-card .label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+    font-family: 'DM Mono', monospace;
+  }
+  .stat-card .value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 38px;
+    line-height: 1;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .stat-card .sub {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .stat-card .delta {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    margin-top: 6px;
+  }
+  .stat-card .accent-bar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .stat-card:hover .accent-bar { transform: scaleX(1); }
+
+  /* ── MAIN LAYOUT ───────────────────────── */
+  .app-body {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: calc(100vh - 60px - 130px);
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  /* ── SIDEBAR ───────────────────────────── */
+  nav.sidebar {
+    border-right: 1px solid var(--border);
+    padding: 24px 0 24px;
+    position: sticky;
+    top: 60px;
+    height: calc(100vh - 60px);
+    overflow-y: auto;
+  }
+  .nav-section-label {
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 0 16px;
+    margin-bottom: 8px;
+    font-family: 'DM Mono', monospace;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    cursor: pointer;
+    border-radius: 0;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    color: var(--text-dim);
+    font-size: 13px;
+    font-weight: 400;
+    user-select: none;
+  }
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .nav-item.active {
+    color: var(--gold);
+    border-left-color: var(--gold);
+    background: rgba(212,168,67,0.06);
+    font-weight: 500;
+  }
+  .nav-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .nav-item.active .nav-dot { background: var(--gold); }
+  .nav-item.hot .nav-dot { background: var(--red); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  .nav-divider { height: 1px; background: var(--border); margin: 12px 16px; }
+
+  /* ── CONTENT ───────────────────────────── */
+  main.content {
+    padding: 32px 0 32px 32px;
+    min-width: 0;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-header h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--text);
+    line-height: 1;
+  }
+  .section-header .section-meta {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 6px;
+    font-family: 'DM Mono', monospace;
+  }
+  .source-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .source-badge:hover { border-color: var(--gold-dim); color: var(--gold); }
+
+  /* ── INSIGHT CARDS ─────────────────────── */
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .insight-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+    position: relative;
+  }
+  .insight-card:hover { border-color: var(--gold-dim); transform: translateY(-1px); }
+  .insight-card.expanded { border-color: var(--gold); }
+  .insight-card .ic-header {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  }
+  .insight-card h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+  .insight-card .ic-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tag-bullish { background: rgba(61,184,122,0.15); color: var(--green); border: 1px solid rgba(61,184,122,0.3); }
+  .tag-caution { background: rgba(212,168,67,0.15); color: var(--gold); border: 1px solid rgba(212,168,67,0.3); }
+  .tag-critical { background: rgba(224,82,82,0.15); color: var(--red); border: 1px solid rgba(224,82,82,0.3); }
+  .tag-neutral { background: rgba(74,143,232,0.15); color: var(--blue); border: 1px solid rgba(74,143,232,0.3); }
+
+  .insight-card .ic-summary {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+  .insight-card .ic-detail {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    margin-top: 2px;
+  }
+  .insight-card.expanded .ic-detail { display: block; }
+  .ic-detail p { font-size: 13px; color: var(--silver); line-height: 1.7; margin-bottom: 10px; }
+  .ic-detail .sources-row {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px;
+  }
+
+  .expand-icon {
+    font-size: 18px;
+    color: var(--text-muted);
+    line-height: 1;
+    flex-shrink: 0;
+    transition: transform 0.2s, color 0.2s;
+  }
+  .insight-card.expanded .expand-icon { transform: rotate(45deg); color: var(--gold); }
+
+  /* ── ACTION CARDS ──────────────────────── */
+  .action-section { margin-top: 28px; }
+  .action-section h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+  .actions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .action-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .action-icon {
+    width: 32px; height: 32px;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .for-miners { background: rgba(200,121,65,0.15); }
+  .for-investors { background: rgba(212,168,67,0.15); }
+  .action-card h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .action-card p { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+  .action-who {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    margin-bottom: 6px;
+    display: inline-block;
+  }
+  .who-miner { background: rgba(200,121,65,0.2); color: var(--copper); }
+  .who-investor { background: rgba(212,168,67,0.2); color: var(--gold); }
+  .who-both { background: rgba(74,143,232,0.2); color: var(--blue); }
+
+  /* ── COMMODITY ROWS ────────────────────── */
+  .commodity-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+  .commodity-table th {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .commodity-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid rgba(31,36,48,0.5);
+    vertical-align: top;
+  }
+  .commodity-table tr:hover td { background: rgba(255,255,255,0.015); }
+  .commodity-name { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+  .commodity-symbol { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-dim); }
+  .price-val { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; }
+  .price-trend { font-family: 'DM Mono', monospace; font-size: 12px; }
+  .up { color: var(--green); }
+  .down { color: var(--red); }
+  .neutral-c { color: var(--blue); }
+  .signal-bar {
+    display: flex; gap: 4px; margin-top: 6px;
+  }
+  .signal-pip {
+    height: 4px; border-radius: 2px; flex: 1;
+    background: var(--border);
+  }
+  .signal-pip.filled-bull { background: var(--green); }
+  .signal-pip.filled-bear { background: var(--red); }
+  .signal-pip.filled-neutral { background: var(--blue); }
+  .signal-label { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+  /* ── TIMELINE ──────────────────────────── */
+  .timeline { position: relative; padding-left: 24px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 6px; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, var(--gold) 0%, var(--border) 100%);
+  }
+  .tl-item {
+    position: relative;
+    margin-bottom: 20px;
+    cursor: pointer;
+  }
+  .tl-dot {
+    position: absolute;
+    left: -21px; top: 4px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--bg);
+    flex-shrink: 0;
+  }
+  .tl-dot.dim { background: var(--border); }
+  .tl-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+    transition: border-color 0.2s;
+  }
+  .tl-card:hover { border-color: var(--gold-dim); }
+  .tl-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .tl-card h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .tl-card p { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+
+  /* ── FILTER BAR ────────────────────────── */
+  .filter-bar {
+    display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .filter-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .filter-btn:hover { border-color: var(--gold-dim); color: var(--text); }
+  .filter-btn.active { background: rgba(212,168,67,0.15); border-color: var(--gold); color: var(--gold); }
+
+  /* ── POLICY TABLE ──────────────────────── */
+  .policy-list { display: flex; flex-direction: column; gap: 12px; }
+  .policy-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: start;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .policy-item:hover { border-color: var(--gold-dim); }
+  .policy-item h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .policy-item p { font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+  .policy-amount {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    color: var(--gold);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .policy-type {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    text-align: right;
+    margin-top: 2px;
+  }
+
+  /* ── SEARCH ────────────────────────────── */
+  .search-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .search-bar input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    flex: 1;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-bar input:focus { border-color: var(--gold-dim); }
+  .search-bar input::placeholder { color: var(--text-muted); }
+
+  /* ── TOOLTIP ───────────────────────────── */
+  .tooltip {
+    position: fixed;
+    background: var(--surface2);
+    border: 1px solid var(--gold-dim);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 12px;
+    max-width: 280px;
+    z-index: 1000;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    color: var(--text);
+    line-height: 1.5;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  .tooltip.visible { opacity: 1; }
+
+  /* ── SCROLLBAR ─────────────────────────── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
+
+  /* ── QUOTE BLOCK ───────────────────────── */
+  blockquote {
+    border-left: 3px solid var(--gold);
+    padding: 10px 16px;
+    margin: 12px 0;
+    background: rgba(212,168,67,0.06);
+    border-radius: 0 4px 4px 0;
+  }
+  blockquote p { font-size: 13px; color: var(--silver); font-style: italic; margin: 0; }
+  blockquote cite { font-size: 11px; color: var(--text-dim); display: block; margin-top: 6px; font-style: normal; font-family: 'DM Mono', monospace; }
+
+  /* ── RBC TAKEAWAYS ─────────────────────── */
+  .takeaway-list { list-style: none; }
+  .takeaway-list li {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+  .takeaway-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--gold);
+    flex-shrink: 0;
+    line-height: 1.2;
+  }
+
+  /* ── TABS ──────────────────────────────── */
+  .tab-bar { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .tab-btn {
+    padding: 10px 18px;
+    font-size: 13px;
+    color: var(--text-dim);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    user-select: none;
+    font-weight: 400;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); font-weight: 500; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .disclaimer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-top: 24px;
+    font-family: 'DM Mono', monospace;
+  }
+  .disclaimer strong { color: var(--text-dim); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <span class="logo-badge">PDAC</span>
+    <h1>2026 Intelligence Dashboard</h1>
+  </div>
+  <div class="header-meta">MARCH 1–4 · TORONTO · 32,155 PARTICIPANTS · RECORD ATTENDANCE</div>
+</header>
+
+<!-- HERO STATS -->
+<section class="hero">
+  <div class="hero-grid">
+    <div class="stat-card" onclick="navigate('commodities')">
+      <div class="label">Gold (Spot at PDAC)</div>
+      <div class="value">$5,395</div>
+      <div class="sub">per oz USD — near record during event</div>
+      <div class="delta">↑ US-Israel-Iran tensions spike · J.P.Morgan target $5,000 Q4 2026</div>
+      <div class="accent-bar"></div>
+    </div>
+    <div class="stat-card" onclick="navigate('commodities')">
+      <div class="label">Copper (Structural Deficit)</div>
+      <div class="value">~$5.98</div>
+      <div class="sub">per lb — supply constrained, demand surging</div>
+      <div class="delta">↑ 150–330K tonne deficit forecast 2026 · China grid +40%</div>
+      <div class="accent-bar"></div>
+    </div>
+    <div class="stat-card" onclick="navigate('policy')">
+      <div class="label">Canada Capital Mobilized</div>
+      <div class="value">$18.5B</div>
+      <div class="sub">in critical minerals project capital announced</div>
+      <div class="delta">↑ $12.1B new + $6.4B prior — 30 new partnerships</div>
+      <div class="accent-bar"></div>
+    </div>
+    <div class="stat-card" onclick="navigate('overview')">
+      <div class="label">Convention Record</div>
+      <div class="value">32,155</div>
+      <div class="sub">participants — highest in 94-year history</div>
+      <div class="delta">↑ 1,300+ exhibitors — largest trade show footprint ever</div>
+      <div class="accent-bar"></div>
+    </div>
+  </div>
+</section>
+
+<!-- APP BODY -->
+<div class="app-body">
+  <!-- SIDEBAR NAV -->
+  <nav class="sidebar">
+    <div class="nav-section-label">Navigate</div>
+    <div class="nav-item active" onclick="navigate('overview')">
+      <div class="nav-dot"></div> Overview & Sentiment
+    </div>
+    <div class="nav-item hot" onclick="navigate('commodities')">
+      <div class="nav-dot"></div> Commodity Outlook
+    </div>
+    <div class="nav-item" onclick="navigate('supplydemand')">
+      <div class="nav-dot"></div> Supply & Demand
+    </div>
+    <div class="nav-item" onclick="navigate('policy')">
+      <div class="nav-dot"></div> Policy & Funding
+    </div>
+    <div class="nav-item" onclick="navigate('technology')">
+      <div class="nav-dot"></div> Technology & AI
+    </div>
+    <div class="nav-item" onclick="navigate('geopolitics')">
+      <div class="nav-dot"></div> Geopolitics
+    </div>
+    <div class="nav-divider"></div>
+    <div class="nav-section-label">Action</div>
+    <div class="nav-item" onclick="navigate('actions-miners')">
+      <div class="nav-dot"></div> Actions: Mining Companies
+    </div>
+    <div class="nav-item" onclick="navigate('actions-investors')">
+      <div class="nav-dot"></div> Actions: Investors
+    </div>
+    <div class="nav-divider"></div>
+    <div class="nav-section-label">Analysis</div>
+    <div class="nav-item" onclick="navigate('rbc')">
+      <div class="nav-dot"></div> RBC: 7 Takeaways
+    </div>
+    <div class="nav-item" onclick="navigate('sources')">
+      <div class="nav-dot"></div> Sources
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="content">
+
+    <!-- ── OVERVIEW ─────────────────────────── -->
+    <section id="section-overview" class="section active">
+      <div class="section-header">
+        <div>
+          <h2>Overview & Sentiment</h2>
+          <div class="section-meta">PDAC 2026 · March 1–4, 2026 · Metro Toronto Convention Centre</div>
+        </div>
+        <a class="source-badge" href="https://pdac.ca/about-pdac/news-publications/press-releases/pdac-2026-reflects-growing-global-momentum-for-mineral-exploration-and-development" target="_blank">↗ Official PDAC Release</a>
+      </div>
+
+      <div class="insights-grid">
+        <div class="insight-card" onclick="toggleCard(this)">
+          <div class="ic-header">
+            <h3>Record Participation: 32,155 Attendees</h3>
+            <div class="ic-tag tag-bullish">BULLISH</div>
+          </div>
+          <div class="ic-summary">PDAC 2026 was the largest in the convention's 94-year history, with 32,155 participants from 135+ countries and 1,300+ exhibitors — a signal of broad global conviction in the mining sector's momentum.</div>
+          <div class="ic-detail">
+            <p>The convention filled both the North and South buildings of the Metro Toronto Convention Centre — an unprecedented footprint. The surge in attendance reflects a confluence of record precious metal prices, intensifying critical mineral competition between Western nations, and growing government recognition that mining is a national security issue.</p>
+            <blockquote>
+              <p>"Strong commodity markets are contributing to optimism across the sector. At the same time, governments and the public are recognizing more clearly how essential minerals are to economic growth, electrification, defence and modern technologies."</p>
+              <cite>— Karen Rees, PDAC President, March 4, 2026</cite>
+            </blockquote>
+            <div class="sources-row">
+              <a class="source-badge" href="https://www.newsfilecorp.com/release/286250" target="_blank">↗ Newsfile Corp</a>
+              <a class="source-badge" href="https://pdac.ca/convention-2026" target="_blank">↗ PDAC.ca</a>
+            </div>
+          </div>
+          <div class="expand-icon">+</div>
+        </div>
+
+        <div class="insight-card" onclick="toggleCard(this)">
+          <div class="ic-header">
+            <h3>"Mining Is Cool Again" — Sentiment Shift</h3>
+            <div class="ic-tag tag-bullish">BULLISH</div>
+          </div>
+          <div class="ic-summary">Industry insiders noted a fundamental change in how mining is perceived — from a legacy industry under ESG siege to a strategic, high-priority sector essential for electrification, defence, and AI infrastructure.</div>
+          <div class="ic-detail">
+            <p>Multiple PDAC keynote speakers and panel participants noted that the stigma around mining has reversed. Northern Miner's Anthony Vaccaro was cited as saying "mining is cool again." CEOs from Vale, BHP, and Teck all spoke to the renewed investor and public interest in the sector. The industry is actively working to attract a younger generation of geologists, engineers, and finance professionals.</p>
+            <blockquote>
+              <p>"Your smartphone alone contains dozens of critical minerals. That reality is becoming more front and centre."</p>
+              <cite>— Eira Thomas, CEO North Arrow Minerals, BNN Bloomberg, March 2 2026</cite>
+            </blockquote>
+            <div class="sources-row">
+              <a class="source-badge" href="https://www.bnnbloomberg.ca/investing/investor-outlook/2026/03/02/investor-outlook-gold-rally-fuels-botswana-exploration-push-at-pdac/" target="_blank">↗ BNN Bloomberg</a>
+            </div>
+          </div>
+          <div class="expand-icon">+</div>
+        </div>
+
+        <div class="insight-card" onclick="toggleCard(this)">
+          <div class="ic-header">
+            <h3>Vale CEO: Licence to Operate is the Defining Issue</h3>
+            <div class="ic-tag tag-caution">WATCH</div>
+          </div>
+          <div class="ic-summary">Gustavo Pimenta (Vale CEO) delivered the keynote warning that the industry's social licence to operate — community trust, local benefit, and ESG credibility — will determine valuations and long-term viability more than any commodity price.</div>
+          <div class="ic-detail">
+            <p>Despite overwhelming positive sentiment at PDAC, the world's largest iron ore producer sounded a cautionary note: mining must earn its place in communities or risk losing the very licence that enables operations. Pimenta argued this will directly impact stock valuations. This is not a soft ESG concern — it is a hard financial and operational reality, particularly for projects in Canada, South America, and Africa where Indigenous and community rights are central.</p>
+            <blockquote>
+              <p>"This is going to have an enormous impact even on valuation, but more than that, on our licence to operate."</p>
+              <cite>— Gustavo Pimenta, CEO Vale SA, PDAC Keynote March 1, 2026</cite>
+            </blockquote>
+            <div class="sources-row">
+              <a class="source-badge" href="https://finance.yahoo.com/news/mining-industry-golden-opportunity-prove-134953867.html" target="_blank">↗ Yahoo Finance</a>
+            </div>
+          </div>
+          <div class="expand-icon">+</div>
+        </div>
+
+        <div class="insight-card" onclick="toggleCard(this)">
+          <div class="ic-header">
+            <h3>New Commodity Supercycle Thesis Gains Consensus</h3>
+            <div class="ic-tag tag-bullish">BULLISH</div>
+          </div>
+          <div class="ic-summary">Bennett Jones panels reported broad industry consensus that a new global commodities supercycle is emerging, with market fundamentals and mineral demand aligned in a way that may define this as the most consequential period for mining in a generation.</div>
+          <div class="ic-detail">
+            <p>The alignment of AI data centre demand, energy transition, defence industrial ramp-up, and geopolitical supply chain restructuring is creating a multi-vector demand surge unlike previous cycles. The key concern is whether Western governments can create credible enough demand signals to justify the refining and processing infrastructure investments needed to compete with China's decades-long head start.</p>
+            <div class="sources-row">
+              <a class="source-badge" href="https://www.bennettjones.com/Insights/Blogs/Optimism-Abounds-at-PDAC-2026-and-Bennett-Jones-Panels" target="_blank">↗ Bennett Jones</a>
+              <a class="source-badge" href="https://www.rbc.com/en/thought-leadership/climate-action-institute/energy-reports/critical-conversations-seven-takeaways-from-pdac/" target="_blank">↗ RBC</a>
+            </div>
+          </div>
+          <div class="expand-icon">+</div>
+        </div>
+      </div>
+
+      <!-- PDAC Timeline -->
+      <h3 style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--text-dim);margin-bottom:14px;">KEY MOMENTS — PDAC WEEK</h3>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-card">
+            <div class="tl-date">SUN MAR 1 — DAY 1</div>
+            <h4>Vale CEO Keynote + Gold/Copper Outlook Sessions</h4>
+            <p>Gustavo Pimenta opened the convention emphasizing social licence. Commodity outlook sessions covered gold (Asia-driven demand) and copper (China grid investment). World Gold Council's Joseph Cavatoni noted Asia is the largest gold price driver. Gold spot surged to $5,395/oz amid US-Israel-Iran military strikes.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-card">
+            <div class="tl-date">MON MAR 2 — DAY 2</div>
+            <h4>Minister Hodgson Announces $12.1B in Partnerships + Core Library</h4>
+            <p>Federal Energy Minister Tim Hodgson announced 30 new critical minerals partnerships unlocking $12.1B in project capital. Signed Declaration of Intent for $40M Canadian Digital Core Library with Agnico Eagle, BHP, Anglo American, Hudbay, Teck, Vale. BHP's Mikko Tepponen keynoted on AI in mining.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-card">
+            <div class="tl-date">TUE MAR 3 — DAY 3</div>
+            <h4>$1.5B Infrastructure Fund, Mine Permit Navigator, $165M Project Investments</h4>
+            <p>Canada launched the $1.5B First and Last Mile Fund for mining infrastructure (power, roads, rail). Unveiled Mine Permit Navigator tool. Announced $165.2M for 22 Canadian critical mineral projects. Germany-Quebec partnership announced for EV/defence materials. Don Lindsay (BHP/Teck) keynoted on mining finance.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot dim"></div>
+          <div class="tl-card">
+            <div class="tl-date">WED MAR 4 — DAY 4 (CLOSE)</div>
+            <h4>Record Numbers Confirmed · Awards · Looking to PDAC 2027</h4>
+            <p>PDAC confirmed 32,155 participants — all-time record. Industry noted regulatory reform momentum (Bill C-5 reducing approval timelines from 5 to 2 years). Strong deal flow reported across Investors Exchange. PDAC 2027 announced for March 7–10, 2027.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── COMMODITIES ────────────────────── -->
+    <section id="section-commodities" class="section">
+      <div class="section-header">
+        <div>
+          <h2>Commodity Outlook</h2>
+          <div class="section-meta">Price signals, demand drivers & consensus forecasts as of PDAC 2026</div>
+        </div>
+      </div>
+
+      <div class="tab-bar">
+        <div class="tab-btn active" onclick="switchTab(this,'tab-prices')">Price Signals</div>
+        <div class="tab-btn" onclick="switchTab(this,'tab-forecasts')">Analyst Forecasts</div>
+        <div class="tab-btn" onclick="switchTab(this,'tab-base')">Base Metals</div>
+      </div>
+
+      <div id="tab-prices" class="tab-content active">
+        <table class="commodity-table">
+          <thead>
+            <tr>
+              <th>Commodity</th>
+              <th>Price at PDAC</th>
+              <th>Trend</th>
+              <th>PDAC Consensus Signal</th>
+              <th>Key Driver</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="commodity-name" style="color:var(--gold)">Gold</div><div class="commodity-symbol">XAU/USD</div></td>
+              <td><div class="price-val">$5,395/oz</div><div style="font-size:11px;color:var(--text-dim)">spot during event</div></td>
+              <td class="up">↑ STRONG BULL</td>
+              <td>
+                <div class="signal-bar"><div class="signal-pip filled-bull"></div><div class="signal-pip filled-bull"></div><div class="signal-pip filled-bull"></div><div class="signal-pip filled-bull"></div><div class="signal-pip filled-bull"></div></div>
+                <div class="signal-label">Bullish — 5/5</div>
+              </td>
+              <td style="font-size:12px;color:var(--text-dim)">Central banks, geopolitics (US-Israel-Iran), Asia institutional demand, currency debasement</td>
+            </tr>
+            <tr>
+              <td><div class="commodity-name" style="color:#b0b8c8">Silver</div><div class="commodity-symbol">XAG/USD</div></td>
+              <td><div class="price-val">$95.17/oz</div><div style="font-size:11px;color:var(--text-dim)">near multi-month high</div></td>
+              <td class="up">↑ STRONG BULL</td>
+              <td>
+                <div class="signal-bar"><div class="signal-pip filled-bull"></div><div class="signal-pip filled-bull"></div><div class="signal-pip filled-bull"></div><div class="signal-pip filled-bull"></div><div class="signal-pip"></div></div>
+                <div class="signal-label">Bullish — 4/5</div>
+              </td>
+              <td style="font-size:12px;color:var(--text-dim)">5th consecutive year of structural deficit; AI hardware, solar, EVs; supply inelastic (71% byproduct)</td>
+            </tr>
+            <tr>
+              <td><div class="commodity-name" style="color:var(--copper)">Copper</div><div class="commodity-symbol">COMEX</div></td>
+              <td><div class="price-val">~$5.98/lb</div><div style="font-size:11px;color:var(--text-dim)">near highs</div></td>
+              <td class="up">↑ BULL (structural)</td>
+              <td>
+                <div class="signal-bar"><div class="signal-pip filled-bull"></div><div class="signal-pip filled-bull"></div><div class="signal-pip filled-bull"></div><div class="signal-pip filled-bull"></div><div class="signal-pip"></div></div>
+                <div class="signal-label">Bullish — 4/5</div>
+              </td>
+              <td style="font-size:12px;color:var(--text-dim)">Energy transition, AI data centres, China grid +40% investment, declining ore grades, slow new supply</td>
+            </tr>
+            <tr>
+              <td><div class="commodity-name" style="color:#7fc8e8">Lithium</div><div class="commodity-symbol">Li2CO3</div></td>
+              <td><div class="price-val">Depressed</div><div style="font-size:11px;color:var(--text-dim)">post-2022 correction</div></td>
+              <td class="neutral-c">→ RECOVERY WATCH</td>
+              <td>
+                <div class="signal-bar"><div class="signal-pip filled-neutral"></div><div class="signal-pip filled-neutral"></div><div class="signal-pip"></div><div class="signal-pip"></div><div class="signal-pip"></div></div>
+                <div class="signal-label">Mixed — Recovery Thesis</div>
+              </td>
+              <td style="font-size:12px;color:var(--text-dim)">J.P.Morgan forecasts +16% demand growth 2026; EV (58%) + ESS (30%); oversupply from 2022–2024 correction</td>
+            </tr>
+            <tr>
+              <td><div class="commodity-name" style="color:#8fa8c8">Zinc / Lead</div><div class="commodity-symbol">Polymetallics</div></td>
+              <td><div class="price-val">Positive</div><div style="font-size:11px;color:var(--text-dim)">supply tight</div></td>
+              <td class="up">↑ IMPROVING</td>
+              <td>
+                <div class="signal-bar"><div class="signal-pip filled-bull"></div><div class="signal-pip filled-bull"></div><div class="signal-pip filled-bull"></div><div class="signal-pip"></div><div class="signal-pip"></div></div>
+                <div class="signal-label">Moderately Bullish — 3/5</div>
+              </td>
+              <td style="font-size:12px;color:var(--text-dim)">Silver byproduct uplift benefits polymetallic projects; infrastructure demand; mine supply constrained</td>
+            </tr>
+            <tr>
+              <td><div class="commodity-name" style="color:#e8c87a">Uranium</div><div class="commodity-symbol">U3O8</div></td>
+              <td><div class="price-val">$80–85/lb</div><div style="font-size:11px;color:var(--text-dim)">stabilized</div></td>
+              <td class="neutral-c">→ WATCH</td>
+              <td>
+                <div class="signal-bar"><div class="signal-pip filled-neutral"></div><div class="signal-pip filled-neutral"></div><div class="signal-pip filled-neutral"></div><div class="signal-pip"></div><div class="signal-pip"></div></div>
+                <div class="signal-label">Neutral/Watch — early innings debate</div>
+              </td>
+              <td style="font-size:12px;color:var(--text-dim)">Nuclear renaissance narrative; AI energy demand; Athabasca Basin juniors watch</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="tab-forecasts" class="tab-content">
+        <div class="insights-grid">
+          <div class="insight-card" onclick="toggleCard(this)">
+            <div class="ic-header">
+              <h3>Gold: J.P.Morgan $5,000 by Q4 2026</h3>
+              <div class="ic-tag tag-bullish">GOLD</div>
+            </div>
+            <div class="ic-summary">Multiple major institutions have upgraded gold price targets. J.P. Morgan forecasts ~$5,000/oz by Q4 2026, with $6,000/oz as a longer-term scenario. Central bank demand expected at ~585 tonnes/quarter.</div>
+            <div class="ic-detail">
+              <p><strong>Analyst Consensus Range (2026):</strong><br>
+              • J.P. Morgan: $5,055/oz average by Q4 2026, $5,400 by end-2027<br>
+              • Goldman Sachs: $4,900/oz by Dec 2026<br>
+              • Yardeni Research: $6,000/oz by year-end (aggressive)<br>
+              • World Gold Council: 5–15% upside from late-2025 levels<br><br>
+              Central bank gold purchases of ~755 tonnes expected in 2026 (elevated vs. historical 400–500t pre-2022). Asian family offices and institutional investors are "moving the price" according to World Gold Council's Joseph Cavatoni at PDAC.</p>
+              <div class="sources-row">
+                <a class="source-badge" href="https://www.jpmorgan.com/insights/global-research/commodities/gold-prices" target="_blank">↗ J.P. Morgan</a>
+                <a class="source-badge" href="https://www.kavout.com/market-lens/gold-and-silver-price-forecast-2026-why-precious-metals-hit-record-highs-and-what-comes-next" target="_blank">↗ Kavout Analysis</a>
+              </div>
+            </div>
+            <div class="expand-icon">+</div>
+          </div>
+          <div class="insight-card" onclick="toggleCard(this)">
+            <div class="ic-header">
+              <h3>Silver: Supply Deficit in 5th Consecutive Year</h3>
+              <div class="ic-tag tag-bullish">SILVER</div>
+            </div>
+            <div class="ic-summary">Silver entered 2026 in structural deficit for the fifth straight year. Supply is structurally inelastic — 71% comes as a byproduct from gold/copper/zinc/lead mines, meaning higher prices don't automatically trigger more supply.</div>
+            <div class="ic-detail">
+              <p>Mine production has actually declined from 1.07B oz (2010) to ~1.03B oz (2024–25). All-in sustaining costs rose 25% YoY. New mines take ~18 years to build. Demand is rising sharply from AI hardware (MLCCs, circuit boards), solar panels, and EVs. Oregon Group analysis at PDAC noted this as one of the most significant commodity supply stories in 2026. Forecasts range from $55–65/oz (Bank of America) to $100–150/oz (bull case).</p>
+              <div class="sources-row">
+                <a class="source-badge" href="https://theoregongroup.com/commodities/gold/can-silver-hit-150-in-2026/" target="_blank">↗ Oregon Group</a>
+              </div>
+            </div>
+            <div class="expand-icon">+</div>
+          </div>
+          <div class="insight-card" onclick="toggleCard(this)">
+            <div class="ic-header">
+              <h3>Copper: Teck VP Calls it a "Real Acceleration"</h3>
+              <div class="ic-tag tag-bullish">COPPER</div>
+            </div>
+            <div class="ic-summary">Colin Hamilton (Teck Resources VP, Market Research) told PDAC that China's push to become an "electro-state" combined with constrained supply has created a real acceleration in copper prices since 2025.</div>
+            <div class="ic-detail">
+              <p>China State Grid — the world's largest copper consumer — is planning to increase investment by 40% over the next five years. Meanwhile, ore grades have been declining globally and new large copper discoveries have slowed significantly. AI data centres are adding a new vector of demand beyond the energy transition. Wood Mackenzie and ICSG estimate 150,000–330,000 tonne deficit in 2026. RBC analysts stated at PDAC: "If there is one commodity where the investment thesis is most favourable, it is copper."</p>
+              <div class="sources-row">
+                <a class="source-badge" href="https://finance.yahoo.com/news/mining-industry-golden-opportunity-prove-134953867.html" target="_blank">↗ Yahoo Finance / PDAC</a>
+                <a class="source-badge" href="https://www.rbc.com/en/thought-leadership/climate-action-institute/energy-reports/critical-conversations-seven-takeaways-from-pdac/" target="_blank">↗ RBC Takeaways</a>
+              </div>
+            </div>
+            <div class="expand-icon">+</div>
+          </div>
+          <div class="insight-card" onclick="toggleCard(this)">
+            <div class="ic-header">
+              <h3>Lithium: Demand +16% YoY Despite Oversupply Hangover</h3>
+              <div class="ic-tag tag-caution">LITHIUM</div>
+            </div>
+            <div class="ic-summary">J.P. Morgan forecasts 16% YoY growth in global lithium demand for 2026, driven by EVs (58% of incremental demand) and energy storage systems (30%). However, oversupply from the 2022–2024 correction continues to weigh on prices.</div>
+            <div class="ic-detail">
+              <p>The lithium market faces a bifurcated outlook: structural long-term demand is unambiguous and large, but near-term prices are depressed by the overshoot of supply capacity built during the 2021–2022 frenzy. PDAC discussions focused on when the market rebalances. Canadian projects in Quebec and Ontario are positioned as future sources of battery-grade lithium for North American supply chains. Canada's $2B Critical Minerals Sovereign Fund specifically targets lithium processing facilities.</p>
+              <div class="sources-row">
+                <a class="source-badge" href="https://www.jpmorgan.com/insights/global-research/commodities/critical-minerals" target="_blank">↗ J.P. Morgan Critical Minerals</a>
+                <a class="source-badge" href="https://www.miningsee.eu/canadas-critical-minerals-sovereign-fund-driving-copper-lithium-graphite-and-rare-earth-supply-for-europe/" target="_blank">↗ Mining South East Europe</a>
+              </div>
+            </div>
+            <div class="expand-icon">+</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-base" class="tab-content">
+        <div class="insight-card" style="margin-bottom:16px" onclick="toggleCard(this)">
+          <div class="ic-header">
+            <h3>Zinc-Lead-Silver Polymetallics: A Strategic Position</h3>
+            <div class="ic-tag tag-bullish">BASE + PRECIOUS</div>
+          </div>
+          <div class="ic-summary">Polymetallic deposits (Zn-Pb-Ag) benefit from the silver bull market (silver is largely a byproduct of these mines), constrained base metal supply, and infrastructure-driven zinc demand. Projects with silver credits see improved economics as Ag prices rise.</div>
+          <div class="ic-detail">
+            <p>Approximately 71% of mined silver supply is a byproduct of polymetallic gold, lead, zinc, and copper mines (Oregon Group). This creates a structural advantage: rising silver prices improve project economics for Zn-Pb mines without requiring primary silver production. Zinc demand is supported by galvanized steel for infrastructure and construction. The PDAC 2026 environment — with silver near $95/oz — materially improves the economics of deposits like Jordan River (Zn-Pb-Ag) in BC where silver credits can significantly reduce net smelter return costs.</p>
+            <div class="sources-row">
+              <a class="source-badge" href="https://theoregongroup.com/commodities/gold/can-silver-hit-150-in-2026/" target="_blank">↗ Oregon Group Silver Analysis</a>
+            </div>
+          </div>
+          <div class="expand-icon">+</div>
+        </div>
+        <div class="insight-card" onclick="toggleCard(this)">
+          <div class="ic-header">
+            <h3>Copper Refining Capacity: The Missing Link in Western Supply Chains</h3>
+            <div class="ic-tag tag-critical">CRITICAL GAP</div>
+          </div>
+          <div class="ic-summary">Between 85–100% of most critical minerals are refined in China. Canada and Western allies are scrambling to build processing capacity, but a massive infrastructure deficit exists. New battery plants in Canada require 19 new processing facilities; only 3 are under consideration.</div>
+          <div class="ic-detail">
+            <p>Bennett Jones lawyers at PDAC highlighted this as the single most critical bottleneck in Canada's critical minerals strategy. The country currently exports raw minerals, then re-imports them as refined products at a premium. Canada's $1.5B First and Last Mile Fund and the $2B Critical Minerals Sovereign Fund are direct responses to this gap. The Germany-Quebec EV materials deal announced at PDAC signals that allied nations are beginning to lock in supply arrangements to fill this void. Without refining capacity, Canada risks being permanently locked into a raw-materials exporter role.</p>
+            <div class="sources-row">
+              <a class="source-badge" href="https://www.bennettjones.com/Insights/Blogs/Optimism-Abounds-at-PDAC-2026-and-Bennett-Jones-Panels" target="_blank">↗ Bennett Jones</a>
+            </div>
+          </div>
+          <div class="expand-icon">+</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SUPPLY & DEMAND ───────────────── -->
+    <section id="section-supplydemand" class="section">
+      <div class="section-header">
+        <div>
+          <h2>Supply & Demand Dynamics</h2>
+          <div class="section-meta">Structural forces shaping mineral markets — from PDAC 2026 sessions</div>
+        </div>
+      </div>
+
+      <div class="insights-grid">
+        <div class="insight-card" onclick="toggleCard(this)">
+          <div class="ic-header">
+            <h3>Demand Acceleration: Energy Transition + AI + Defence</h3>
+            <div class="ic-tag tag-bullish">DEMAND</div>
+          </div>
+          <div class="ic-summary">Three distinct mega-demand vectors are converging simultaneously for the first time: the clean energy transition, AI/data centre buildout, and defence industrial ramp-up. Each is mineral-intensive. Together they create demand at a scale not previously modelled.</div>
+          <div class="ic-detail">
+            <p><strong>Energy Transition:</strong> Wind turbines, EV batteries, solar panels, and grid upgrades require massive quantities of copper, lithium, nickel, cobalt, graphite, and rare earths. China's non-fossil fuel energy target of 30% by 2035 alone drives enormous copper demand.<br><br>
+            <strong>AI/Data Centres:</strong> Silver is used in MLCCs, PCBs, and bonding wires in AI hardware. Copper is essential for power infrastructure. Data centres require more power per unit than traditional computing infrastructure — this was a key new demand vector discussed at PDAC 2026.<br><br>
+            <strong>Defence:</strong> The US frames critical minerals as a national security emergency, citing China outpacing American armament production capacity by 5–6x. Defence procurement is becoming a demand anchor for rare earths, tungsten, and other specialist minerals.</p>
+            <div class="sources-row">
+              <a class="source-badge" href="https://www.jpmorgan.com/insights/global-research/commodities/critical-minerals" target="_blank">↗ J.P. Morgan</a>
+              <a class="source-badge" href="https://www.rbc.com/en/thought-leadership/climate-action-institute/energy-reports/critical-conversations-seven-takeaways-from-pdac/" target="_blank">↗ RBC</a>
+            </div>
+          </div>
+          <div class="expand-icon">+</div>
+        </div>
+
+        <div class="insight-card" onclick="toggleCard(this)">
+          <div class="ic-header">
+            <h3>Supply Constraint: Decades of Underinvestment</h3>
+            <div class="ic-tag tag-critical">SUPPLY</div>
+          </div>
+          <div class="ic-summary">A long stretch of underinvestment in exploration during 2012–2020 created a deep pipeline deficit. New mines take 10–20 years from discovery to production. This means the supply response to today's demand surge will be slow and painful.</div>
+          <div class="ic-detail">
+            <p>Silver mine production has stagnated or declined since 2010. New copper discoveries have slowed significantly, and ore grades at existing mines have declined. PDAC 2026 discussions highlighted that the world is spending far less on early-stage exploration than required. The positive news from PDAC 2026: record commodity prices are beginning to unlock exploration financing for juniors, with gold near $5,400/oz creating exceptional economics for junior gold companies. Strong financing markets were noted as beginning to trickle down from majors to developers and finally to early-stage explorers.</p>
+            <div class="sources-row">
+              <a class="source-badge" href="https://www.bnnbloomberg.ca/investing/investor-outlook/2026/03/02/investor-outlook-gold-rally-fuels-botswana-exploration-push-at-pdac/" target="_blank">↗ BNN Bloomberg</a>
+            </div>
+          </div>
+          <div class="expand-icon">+</div>
+        </div>
+
+        <div class="insight-card" onclick="toggleCard(this)">
+          <div class="ic-header">
+            <h3>China's Refining Dominance: Strategic Paradox</h3>
+            <div class="ic-tag tag-critical">GEOSTRATEGY</div>
+          </div>
+          <div class="ic-summary">China built its critical minerals dominance through civilian demand at scale — EVs, wind turbines, batteries — that justified massive refining investment. North America is now trying to build competing supply chains while simultaneously pulling back on the civilian demand that would justify the processing investment.</div>
+          <div class="ic-detail">
+            <p>This "strategic paradox" was one of the most discussed themes from RBC's PDAC analysis. Without a credible domestic demand signal, processing facilities face uncertain offtake; without offtake, project finance is unavailable. The US is attempting to solve this using defence and AI data centres as near-term demand anchors, but the clean energy opportunity is far larger and requires policy continuity that is currently uncertain. Canada's job is to develop the "plumbing" — processing capacity, infrastructure, geoscience data — to be the reliable Western supplier when this demand materializes.</p>
+            <div class="sources-row">
+              <a class="source-badge" href="https://www.rbc.com/en/thought-leadership/climate-action-institute/energy-reports/critical-conversations-seven-takeaways-from-pdac/" target="_blank">↗ RBC Takeaways</a>
+            </div>
+          </div>
+          <div class="expand-icon">+</div>
+        </div>
+
+        <div class="insight-card" onclick="toggleCard(this)">
+          <div class="ic-header">
+            <h3>Junior Mining Trickle-Down: Capital is Moving</h3>
+            <div class="ic-tag tag-bullish">CAPITAL FLOWS</div>
+          </div>
+          <div class="ic-summary">Gold prices near record highs are driving renewed capital flows into junior mining companies after first benefiting major producers. PDAC 2026 signalled this trickle-down is underway, with exploration financing conditions notably improving.</div>
+          <div class="ic-detail">
+            <p>At $5,400+/oz gold, low-cost producers generate record margins of $2,500–$3,000/oz. Many still trade at 0.7–0.9× NAV — compressed relative to previous bull markets — meaning significant re-rating potential exists. This capital is beginning to flow to developers and explorers. PDAC 2026 was described as "frenetic" by Lexology analysts, with multiple financings, M&A deals, and exploration milestones announced in the lead-up to the convention. Canadian flow-through share tax benefits were flagged as critical tools that need to be made permanent to sustain this momentum for junior explorers.</p>
+            <div class="sources-row">
+              <a class="source-badge" href="https://www.canadianminingreport.com/blog/what-investors-should-be-watching-from-pdac-2026-presentations" target="_blank">↗ Canadian Mining Report</a>
+              <a class="source-badge" href="https://www.lexology.com/library/detail.aspx?g=49f80198-5479-4cd9-9688-97e60086ab02" target="_blank">↗ Lexology</a>
+            </div>
+          </div>
+          <div class="expand-icon">+</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── POLICY ─────────────────────────── -->
+    <section id="section-policy" class="section">
+      <div class="section-header">
+        <div>
+          <h2>Policy & Government Funding</h2>
+          <div class="section-meta">Major announcements from Canadian federal government at PDAC 2026</div>
+        </div>
+        <a class="source-badge" href="https://www.canada.ca/en/natural-resources-canada/news/2026/03/canada-charts-a-decisive-path-for-mining-at-pdac-2026.html" target="_blank">↗ Canada.ca</a>
+      </div>
+
+      <div class="policy-list">
+        <div class="policy-item">
+          <div>
+            <h4>Critical Minerals Sovereign Fund</h4>
+            <p>New fund to accelerate mining and processing projects that struggle to attract early-stage private investment. Designed to bridge the financing gap for domestic processing infrastructure — addressing Canada's raw-materials export problem.</p>
+            <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+              <span class="action-who who-miner">Processing & Refining</span>
+              <span class="action-who who-investor">Project Finance</span>
+            </div>
+          </div>
+          <div>
+            <div class="policy-amount">$2B</div>
+            <div class="policy-type">SOVEREIGN FUND</div>
+          </div>
+        </div>
+        <div class="policy-item">
+          <div>
+            <h4>First and Last Mile Fund — Infrastructure</h4>
+            <p>Addresses critical infrastructure gaps (power, roads, rail, transmission lines) that prevent otherwise viable projects from advancing. "First mile" = access to remote deposits. "Last mile" = connection to processing and markets.</p>
+            <div style="margin-top:8px">
+              <span class="action-who who-miner">Infrastructure Access</span>
+            </div>
+          </div>
+          <div>
+            <div class="policy-amount">$1.5B</div>
+            <div class="policy-type">INFRASTRUCTURE</div>
+          </div>
+        </div>
+        <div class="policy-item">
+          <div>
+            <h4>Critical Mineral Production Alliance — 30 New Deals</h4>
+            <p>30 new partnerships and investments with 12 allied nations, unlocking capital for synthetic graphite (Ontario), lithium processing (Ontario), rare earth recycling (Ontario), metal extraction (BC), and molybdenum (Greenland). Total mobilization $18.5B including prior packages.</p>
+            <div style="margin-top:8px">
+              <span class="action-who who-both">Supply Chain Security</span>
+            </div>
+          </div>
+          <div>
+            <div class="policy-amount">$12.1B</div>
+            <div class="policy-type">NEW PROJECT CAPITAL</div>
+          </div>
+        </div>
+        <div class="policy-item">
+          <div>
+            <h4>22 Canadian Critical Mineral Projects</h4>
+            <p>Direct federal investments in planning, development, and processing projects. Includes critical mineral infrastructure, innovation, carbon reduction, geoscience, and Indigenous partnerships. First 5 projects funded through new program announced.</p>
+          </div>
+          <div>
+            <div class="policy-amount">$165M</div>
+            <div class="policy-type">DIRECT INVESTMENT</div>
+          </div>
+        </div>
+        <div class="policy-item">
+          <div>
+            <h4>Canadian Digital Core Library (CDCL)</h4>
+            <p>Open digital library of drill core data from federal, provincial, territorial, and private sector collections. Signed with Agnico Eagle, Anglo American, BHP, Hudbay, Teck, and Vale. Will reduce exploration risk by sharing geological data industry-wide. Supported by AI Minister Evan Solomon.</p>
+            <div style="margin-top:8px">
+              <span class="action-who who-miner">Exploration Efficiency</span>
+            </div>
+          </div>
+          <div>
+            <div class="policy-amount">$40M</div>
+            <div class="policy-type">GEOSCIENCE / DATA</div>
+          </div>
+        </div>
+        <div class="policy-item">
+          <div>
+            <h4>Bill C-5: Building Canada Act — Regulatory Reform</h4>
+            <p>Enacted June 2025. Primary objective: reduce federal approval timelines from 5 years to 2 years. Eliminates layered policies from previous federal administration. Introduces national interest test and Major Projects Office. New "Mine Permit Navigator" tool launched at PDAC 2026 — interactive roadmap for federal permits. Canada targeting fastest permitting approval timeline in the G20.</p>
+            <div style="margin-top:8px">
+              <span class="action-who who-miner">Permitting Speed</span>
+            </div>
+          </div>
+          <div>
+            <div class="policy-amount">5→2</div>
+            <div class="policy-type">YEARS TO PERMIT</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TECHNOLOGY ─────────────────────── -->
+    <section id="section-technology" class="section">
+      <div class="section-header">
+        <div>
+          <h2>Technology & AI in Mining</h2>
+          <div class="section-meta">PDAC 2026 technical sessions + keynotes on exploration innovation</div>
+        </div>
+        <a class="source-badge" href="https://pdac.ca/convention-2026/programming-2026/technical-program-2026/mining-meets-ai-2026" target="_blank">↗ PDAC Tech Program</a>
+      </div>
+
+      <div class="insights-grid">
+        <div class="insight-card" onclick="toggleCard(this)">
+          <div class="ic-header">
+            <h3>BHP's Digital Officer: AI is Reshaping Decision-Making</h3>
+            <div class="ic-tag tag-neutral">AI / TECH</div>
+          </div>
+          <div class="ic-summary">Mikko Tepponen (BHP Chief Digital Officer) delivered a PDAC keynote on how data and AI are transforming mining — from exploration targeting and ore grade modelling to fleet management and processing optimization.</div>
+          <div class="ic-detail">
+            <p>The session explored computer vision for geological mapping, machine learning for structural modelling, and LLM applications for managing vast geological data sets. SRK Consulting presented case studies on AI in exploration. The key message: AI adoption in mining is workflow-driven and incremental — the companies that benefit most are those integrating AI tools into existing workflows rather than attempting wholesale digital transformation. The CDCL (Canadian Digital Core Library) initiative is a direct enabler of AI-assisted exploration by making national geological data accessible.</p>
+            <div class="sources-row">
+              <a class="source-badge" href="https://eresearch.com/2026/01/29/eresearch-reports/analyst-articles/pdac-2026-technical-sessions-on-critical-minerals-and-strategic-commodities" target="_blank">↗ eResearch</a>
+              <a class="source-badge" href="https://pdac.ca/convention-2026/programming-2026/technical-program-2026/mining-meets-ai-2026" target="_blank">↗ PDAC Sessions</a>
+            </div>
+          </div>
+          <div class="expand-icon">+</div>
+        </div>
+
+        <div class="insight-card" onclick="toggleCard(this)">
+          <div class="ic-header">
+            <h3>Advanced Geophysics: Muon Tomography & Airborne Analytics</h3>
+            <div class="ic-tag tag-neutral">EXPLORATION TECH</div>
+          </div>
+          <div class="ic-summary">PDAC 2026 technical sessions showcased newer geophysical methods including magnetotellurics, muon tomography, inversion workflows, and airborne geophysics analytics — all aimed at finding deposits at greater depths with less drilling.</div>
+          <div class="ic-detail">
+            <p>As near-surface deposits become harder to find, the industry is investing in techniques that detect mineralization through overburden and at depth. Muon tomography uses cosmic ray muons to image rock density variations — useful for mapping large ore bodies. Airborne geophysics analytics platforms now integrate multiple datasets for pattern recognition. Regional sessions covered brownfield exploration reactivation in Latin America. The common thread: multi-dataset interpretation, systematic risk reduction, and lowering the cost of each meter drilled.</p>
+            <div class="sources-row">
+              <a class="source-badge" href="https://eresearch.com/2026/01/29/eresearch-reports/analyst-articles/pdac-2026-technical-sessions-on-critical-minerals-and-strategic-commodities" target="_blank">↗ eResearch Technical</a>
+            </div>
+          </div>
+          <div class="expand-icon">+</div>
+        </div>
+
+        <div class="insight-card" onclick="toggleCard(this)">
+          <div class="ic-header">
+            <h3>Low-Carbon Mining: 65% Energy Reduction in Rock-Breaking</h3>
+            <div class="ic-tag tag-bullish">SUSTAINABILITY</div>
+          </div>
+          <div class="ic-summary">Canada announced low-carbon mining innovations at PDAC including rock-breaking technologies using up to 65% less energy, hybrid power systems in Nunavut cutting diesel use, and the Anyox hydro facility recommissioning for clean power supply.</div>
+          <div class="ic-detail">
+            <p>These are not just ESG initiatives — they directly address the social licence to operate concern raised by Vale CEO Pimenta. Lower carbon intensity also positions Canadian projects competitively as carbon border adjustment mechanisms (CBAMs) evolve globally. European buyers, in particular, are increasingly willing to pay premiums for lower-carbon supply chains — the Germany-Quebec deal announced at PDAC reflects this premium.</p>
+            <div class="sources-row">
+              <a class="source-badge" href="https://www.canada.ca/en/natural-resources-canada/news/2026/03/canada-charts-a-decisive-path-for-mining-at-pdac-2026.html" target="_blank">↗ Canada.ca</a>
+            </div>
+          </div>
+          <div class="expand-icon">+</div>
+        </div>
+
+        <div class="insight-card" onclick="toggleCard(this)">
+          <div class="ic-header">
+            <h3>Tokenization & Digital Investment Tools: Emerging Frontier</h3>
+            <div class="ic-tag tag-neutral">FINTECH / WEB3</div>
+          </div>
+          <div class="ic-summary">Capital markets discussions at PDAC 2026 highlighted the need for democratized mining investment access. Flow-through shares, royalty structures, and emerging digital/tokenization models are being explored to broaden the investor base beyond institutional capital.</div>
+          <div class="ic-detail">
+            <p>Lexology noted that many mining companies are dual-listing in Australia, the US, and Europe to attract new capital — a signal that the Canadian market alone cannot service the sector's growing financing needs. There is growing interest in digital securities and tokenized fractional ownership models as a way to bridge retail capital to junior mining projects. CSA (Canadian Securities Administrators) received 80+ comment letters on proposed disclosure updates for mining issuers — indicating the regulatory environment for digital investment tools is actively evolving. The $2B Sovereign Fund model points toward public capital taking anchor positions in projects that private markets won't fully fund.</p>
+            <div class="sources-row">
+              <a class="source-badge" href="https://www.lexology.com/library/detail.aspx?g=49f80198-5479-4cd9-9688-97e60086ab02" target="_blank">↗ Lexology</a>
+            </div>
+          </div>
+          <div class="expand-icon">+</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── GEOPOLITICS ────────────────────── -->
+    <section id="section-geopolitics" class="section">
+      <div class="section-header">
+        <div>
+          <h2>Geopolitics & Supply Chain Security</h2>
+          <div class="section-meta">US-Canada critical minerals strategy divergence, China dominance, allied nation responses</div>
+        </div>
+        <a class="source-badge" href="https://www.rbc.com/en/thought-leadership/climate-action-institute/energy-reports/critical-conversations-seven-takeaways-from-pdac/" target="_blank">↗ RBC Analysis</a>
+      </div>
+
+      <div class="insights-grid" style="grid-template-columns:1fr;">
+        <div class="insight-card" onclick="toggleCard(this)">
+          <div class="ic-header">
+            <h3>US vs Canada: Materially Different Strategic Frameworks</h3>
+            <div class="ic-tag tag-critical">GEOPOLITICS</div>
+          </div>
+          <div class="ic-summary">RBC analysts observed that the US and Canada approach critical minerals from fundamentally different frames — the US sees it as a national security emergency and industrial decay crisis, while Canada sees it as an economic development and supply reliability opportunity. This divergence has real consequences for bilateral cooperation.</div>
+          <div class="ic-detail">
+            <p>The US framing is one of manufacturing surge capacity, weapons systems dependency, and China outpacing American armament production capacity by 5–6x. Within this frame, critical minerals are a symptom of broader industrial hollowing-out. The proposed "buyers' club" model — supply sourced bilaterally but demand aggregated multilaterally — benefits the US far more than Canada, since it positions the US as the strategic inventory holder. Canada risks being a "favoured supplier with no guarantee of preferred access when it matters most." This asymmetry, as RBC noted, "hopefully can be negotiated."</p>
+            <div class="sources-row">
+              <a class="source-badge" href="https://www.rbc.com/en/thought-leadership/climate-action-institute/energy-reports/critical-conversations-seven-takeaways-from-pdac/" target="_blank">↗ RBC: 7 Takeaways</a>
+            </div>
+          </div>
+          <div class="expand-icon">+</div>
+        </div>
+        <div class="insight-card" onclick="toggleCard(this)">
+          <div class="ic-header">
+            <h3>Allied Nations Race to Lock In Supply</h3>
+            <div class="ic-tag tag-bullish">OPPORTUNITY</div>
+          </div>
+          <div class="ic-summary">Europe, the US, Japan, and South Korea are all actively seeking long-term supply agreements with Canadian and other Western mining operations. The Germany-Quebec EV/defence materials deal, Destiny Copper-thyssenkrupp, and Rock Tech Lithium-Siemens deals announced at PDAC illustrate this shift from commodity export to integrated partnerships.</div>
+          <div class="ic-detail">
+            <p>Canada secured $18.5B in total project capital mobilization across 30 partnerships announced at PDAC. The deals span copper (thyssenkrupp Marine Systems), lithium (Siemens Canada), graphite (Northern Graphite-Metalshub), and scandium (Granges Powder Metallurgy). This represents a significant shift from raw commodity exports to integrated technology, processing, and industrial partnerships — aimed at capturing higher value up the supply chain. Chile and Mexico also sent high-level government delegations to PDAC 2026, signalling broad Western hemisphere competition to attract allied capital.</p>
+            <div class="sources-row">
+              <a class="source-badge" href="https://www.miningsee.eu/canadas-critical-minerals-sovereign-fund-driving-copper-lithium-graphite-and-rare-earth-supply-for-europe/" target="_blank">↗ Mining South East Europe</a>
+              <a class="source-badge" href="https://www.canada.ca/en/natural-resources-canada/news/2026/03/canada-charts-a-decisive-path-for-mining-at-pdac-2026.html" target="_blank">↗ Canada.ca</a>
+            </div>
+          </div>
+          <div class="expand-icon">+</div>
+        </div>
+        <div class="insight-card" onclick="toggleCard(this)">
+          <div class="ic-header">
+            <h3>C$2 Trillion Required to Meet Western Critical Mineral Policy Objectives</h3>
+            <div class="ic-tag tag-caution">SCALE</div>
+          </div>
+          <div class="ic-summary">Bennett Jones estimated that meeting Western critical mineral policy objectives will require approximately C$2 trillion in total investment. This dwarfs all current government programs and highlights the essential role of private capital, royalty streams, and innovative financing structures.</div>
+          <div class="ic-detail">
+            <p>The scale of required investment means governments can act as catalysts and de-riskers, but cannot be the primary financiers. This creates a massive opportunity for structured private capital, royalty companies, streaming agreements, and eventually digital securities/tokenization models that can aggregate capital at scale. RBC noted that a focused strategy on 5–8 minerals with clear demand anchors is more executable than treating 30+ minerals as a single policy strategy. Canada's competitive advantages — stable governance, high ESG standards, skilled workforce, and allied-nation trust — are real differentiators in this competition.</p>
+            <div class="sources-row">
+              <a class="source-badge" href="https://www.bennettjones.com/Insights/Blogs/Optimism-Abounds-at-PDAC-2026-and-Bennett-Jones-Panels" target="_blank">↗ Bennett Jones</a>
+              <a class="source-badge" href="https://www.rbc.com/en/thought-leadership/climate-action-institute/energy-reports/critical-conversations-seven-takeaways-from-pdac/" target="_blank">↗ RBC</a>
+            </div>
+          </div>
+          <div class="expand-icon">+</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ACTIONS: MINERS ───────────────── -->
+    <section id="section-actions-miners" class="section">
+      <div class="section-header">
+        <div>
+          <h2>Actions: Mining Companies</h2>
+          <div class="section-meta">Actionable paths derived from PDAC 2026 insights — for exploration-stage and development-stage companies</div>
+        </div>
+      </div>
+
+      <div class="actions-grid" style="grid-template-columns:1fr;">
+        <div class="action-card">
+          <div class="action-icon for-miners">⛏</div>
+          <div>
+            <div class="action-who who-miner">EXPLORATION STAGE</div>
+            <h4>Advance Drilling Programs NOW — Capital Window is Open</h4>
+            <p>With gold near $5,400/oz and silver above $95/oz, exploration financing conditions are the best in over a decade. The capital trickle-down from majors to juniors that began in 2025 is accelerating. Junior companies with quality deposits should be planning or executing drilling programs in 2026 to take advantage of investor appetite and prove up resources. Delay is costly — market windows open and close.</p>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-icon for-miners">📋</div>
+          <div>
+            <div class="action-who who-miner">DEVELOPMENT STAGE</div>
+            <h4>Engage the Mine Permit Navigator & Major Projects Office Immediately</h4>
+            <p>Canada's new Mine Permit Navigator tool (launched PDAC 2026) and the Major Projects Office created under Bill C-5 are direct mechanisms to compress permitting timelines from 5 to 2 years. Development-stage companies should be engaging these federal pathways now. The "One Project, One Review" framework also offers clarity on how to avoid regulatory duplication between federal and provincial processes.</p>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-icon for-miners">🤝</div>
+          <div>
+            <div class="action-who who-miner">STRATEGIC POSITIONING</div>
+            <h4>Pursue Allied-Nation Offtake Partnerships Before Others Fill the Queue</h4>
+            <p>European, US, Japanese, and Korean industrial buyers are actively seeking supply agreements for copper, lithium, graphite, and rare earths. The deals announced at PDAC 2026 (thyssenkrupp for copper, Siemens for lithium, etc.) show that industrial partnerships are available now. Companies with compliant-jurisdiction projects should be approaching allied-nation buyers, not waiting for spot market prices. Offtake security also dramatically improves project finance attractiveness.</p>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-icon for-miners">🌿</div>
+          <div>
+            <div class="action-who who-miner">LICENCE TO OPERATE</div>
+            <h4>Embed Indigenous Partnership & ESG from Day One</h4>
+            <p>Vale CEO Pimenta's keynote and Bennett Jones lawyers at PDAC were both emphatic: consultation with Indigenous communities is paramount and cannot be an afterthought. Projects with genuine co-development structures and equity participation from Indigenous communities advance faster, face less opposition, and attract ESG-sensitive capital at lower cost. The Canadian government's new projects all include Indigenous partnerships as a requirement. This is now table stakes, not differentiation.</p>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-icon for-miners">💡</div>
+          <div>
+            <div class="action-who who-miner">EXPLORATION TECH</div>
+            <h4>Integrate AI and Advanced Geophysics to Reduce Discovery Cost</h4>
+            <p>The PDAC 2026 technical program showed that AI-assisted exploration (computer vision, ML structural modelling) and advanced geophysics (magnetotellurics, muon tomography, integrated airborne analytics) are reducing the cost of each discovery dollar. Explorers who integrate these tools — even incrementally into existing workflows — gain systematic advantages in identifying targets. The Canadian Digital Core Library, once operational, will provide national-scale geological data to all companies.</p>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-icon for-miners">🔀</div>
+          <div>
+            <div class="action-who who-miner">CAPITAL MARKETS</div>
+            <h4>Evaluate Dual Listing to Access Deeper Capital Pools</h4>
+            <p>Multiple PDAC analysts noted that many mining companies are dual listing (ASX, NYSE, LSE) to access new investor pools that Canadian exchanges alone cannot provide. Flow-through shares remain a powerful Canadian tool, but the CSA's evolving regulatory environment for digital securities may also create new capital access options. Companies should be actively evaluating capital market strategies — particularly if they have assets that would resonate with US critical minerals investors or European ESG/green-supply-chain funds.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ACTIONS: INVESTORS ─────────────── -->
+    <section id="section-actions-investors" class="section">
+      <div class="section-header">
+        <div>
+          <h2>Actions: Investors</h2>
+          <div class="section-meta">Actionable paths derived from PDAC 2026 insights — for retail, accredited, and institutional investors</div>
+        </div>
+      </div>
+
+      <div class="actions-grid" style="grid-template-columns:1fr;">
+        <div class="action-card">
+          <div class="action-icon for-investors">🥇</div>
+          <div>
+            <div class="action-who who-investor">PRECIOUS METALS</div>
+            <h4>Prioritize Gold Equity Re-Rating: Producers Still at 0.7–0.9× NAV</h4>
+            <p>With gold near $5,400/oz and forecasts pointing to $5,000–$6,000 long-term, gold mining equities remain compressed relative to previous bull markets (0.7–0.9× NAV vs. 1.2–1.5× in prior cycles). This NAV discount represents one of the most asymmetric opportunities in PDAC 2026's investment landscape. Low-cost producers with production growth profiles and clean balance sheets are positioned for significant re-rating. Junior gold explorers with quality assets in safe jurisdictions (Canada, Australia) are beginning to attract renewed flow-through and institutional capital.</p>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-icon for-investors">🔴</div>
+          <div>
+            <div class="action-who who-investor">BASE METALS</div>
+            <h4>Copper is the "Most Favourable Investment Thesis" — Focus on Developers</h4>
+            <p>RBC's PDAC analysis explicitly named copper as having the most favourable investment thesis of any commodity. Structural supply deficit (150–330K tonnes in 2026), multi-vector demand (energy transition + AI + defence), and slowing new discoveries make this a high-conviction, long-duration trade. Focus on copper developers in compliant jurisdictions with proven resource estimates. Watch British Columbia's Quesnel Terrane and established copper belts. Copper royalty companies and streaming deals offer lower-risk exposure.</p>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-icon for-investors">⚡</div>
+          <div>
+            <div class="action-who who-investor">STRATEGIC MINERALS</div>
+            <h4>Silver Provides Leveraged Exposure — Selective in Byproduct vs Primary</h4>
+            <p>Silver's structural deficit (5th consecutive year) combined with AI hardware and solar demand provides a high-beta precious metals play. With 71% of supply coming as a byproduct, prices don't automatically trigger supply increases — the deficit can persist or deepen. Zinc-lead-silver polymetallic deposits benefit from rising silver as a byproduct credit that improves overall project economics. Primary silver producers offer the highest leverage but greatest operating cost sensitivity.</p>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-icon for-investors">🔬</div>
+          <div>
+            <div class="action-who who-investor">CRITICAL MINERALS</div>
+            <h4>Select 3–5 Critical Minerals with Clear Demand Anchors, Not All 30</h4>
+            <p>RBC warned against treating 30+ minerals as a single investment strategy. The actionable approach is to focus on minerals where Canada or compliant Western jurisdictions have both genuine supply potential AND clear near-term demand anchors (defence, AI, EV). The RBC shortlist: copper, rare earths (select), graphite, nickel, and possibly lithium (when the recovery materializes). Scandium and tungsten are smaller markets with significant supply concentration risk that Canada could address. Avoid niche minerals without a clear demand anchor or viable processing pathway.</p>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-icon for-investors">🏗</div>
+          <div>
+            <div class="action-who who-investor">CAPITAL MARKETS</div>
+            <h4>Use Flow-Through Shares to Access Junior Exploration with Tax Efficiency</h4>
+            <p>Canadian flow-through shares remain one of the most tax-efficient structures for accredited investors to gain exposure to junior exploration. At current gold prices, the risk-adjusted return from quality flow-through programs is exceptional. PDAC 2026 discussions emphasized making these credits permanent — which would increase the flow of capital to early-stage Canadian exploration. Investors should be actively evaluating flow-through programs from developers operating in BC, Quebec, Ontario, and the Yukon.</p>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-icon for-investors">⚠</div>
+          <div>
+            <div class="action-who who-investor">RISK MANAGEMENT</div>
+            <h4>Monitor Geopolitical Escalation & Social Licence Risk as Valuation Triggers</h4>
+            <p>Vale CEO Pimenta's warning about social licence directly impacting valuations is an underappreciated risk factor. Projects that face community opposition or lack Indigenous partnership frameworks face permitting delays of years — destroying the value of commodity price upside. Additionally, the current gold/silver price spike is partly driven by US-Israel-Iran military conflict. Investors should distinguish between structurally-driven price appreciation (copper deficit, silver deficit) and geopolitically-driven spikes (gold). Position sizing and portfolio allocation should reflect this distinction.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── RBC 7 TAKEAWAYS ────────────────── -->
+    <section id="section-rbc" class="section">
+      <div class="section-header">
+        <div>
+          <h2>RBC: 7 Critical Takeaways from PDAC 2026</h2>
+          <div class="section-meta">Independent analysis by RBC's Climate Action Institute — one of the most substantive post-PDAC analyses published</div>
+        </div>
+        <a class="source-badge" href="https://www.rbc.com/en/thought-leadership/climate-action-institute/energy-reports/critical-conversations-seven-takeaways-from-pdac/" target="_blank">↗ Read Full RBC Report</a>
+      </div>
+
+      <ul class="takeaway-list">
+        <li>
+          <div class="takeaway-num">1</div>
+          <div><strong>US-Canada Strategic Divergence.</strong> The US frames critical minerals as a national security emergency and industrial decay problem. Canada frames it as economic development. This divergence matters: the US "buyers' club" model — bilateral supply, multilateral aggregated demand — positions the US as strategic inventory holder. Canada risks being a reliable supplier without guaranteed preferred access. The asymmetry needs to be negotiated in bilateral agreements.</div>
+        </li>
+        <li>
+          <div class="takeaway-num">2</div>
+          <div><strong>Copper is the #1 Investment Thesis.</strong> RBC analysts explicitly stated that copper has the most favourable investment thesis of any commodity heading into the mid-2020s cycle. Structural supply deficits, declining ore grades, slowing discoveries, and multi-vector demand (green transition + AI + defence) converge to make it a high-conviction, long-duration trade.</div>
+        </li>
+        <li>
+          <div class="takeaway-num">3</div>
+          <div><strong>China's Strategic Paradox for the West.</strong> China built mineral dominance through civilian demand at scale. North America is attempting to build competing supply chains while pulling back on the civilian demand drivers that would justify the investment. Without credible demand signals, processing facilities face uncertain offtake and project finance is unavailable. Defence and AI data centres are near-term anchors, but the clean energy opportunity is the real prize.</div>
+        </li>
+        <li>
+          <div class="takeaway-num">4</div>
+          <div><strong>Focus on 5–8 Minerals, Not 30.</strong> Treating all critical minerals as a single policy strategy is not executable. The genuine policy problem is in niche commodities where Canada punches above its weight: rare earths, scandium, tungsten, graphite, nickel, and possibly lithium. A focused strategy on 5–8 minerals with clear demand anchors is more credible and has positive spillover effects on specialized human capital development (rare earth separation, hydrometallurgy).</div>
+        </li>
+        <li>
+          <div class="takeaway-num">5</div>
+          <div><strong>Refining Capacity is the Critical Bottleneck.</strong> 85–100% of most critical minerals are refined in China. Canada currently exports raw minerals and re-imports refined products at a premium. New battery plants in Canada require 19 new processing facilities; only 3 are under consideration. Until refining capacity is addressed, Canada's mineral abundance is strategically constrained.</div>
+        </li>
+        <li>
+          <div class="takeaway-num">6</div>
+          <div><strong>C$2 Trillion Investment Required.</strong> Meeting Western critical mineral policy objectives requires approximately C$2 trillion in investment. Governments can de-risk and catalyze, but cannot be primary financiers. This creates a massive opportunity for private capital structures, royalty companies, streaming agreements, and eventually digital securities and tokenization models at scale.</div>
+        </li>
+        <li>
+          <div class="takeaway-num">7</div>
+          <div><strong>Canada's Real Advantages: Governance, ESG, and Allied Trust.</strong> Canada's competitive position rests on stable governance, high environmental and social standards, Indigenous partnership frameworks, and allied-nation trust. In a world where supply chain security matters as much as price, these attributes command real premiums from European, US, Japanese, and Korean buyers. The risk: failing to translate these advantages into permitted, producing mines fast enough to matter in the current cycle.</div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ── SOURCES ─────────────────────────── -->
+    <section id="section-sources" class="section">
+      <div class="section-header">
+        <div>
+          <h2>Sources & References</h2>
+          <div class="section-meta">All sources used in this dashboard — direct links to original publications</div>
+        </div>
+      </div>
+
+      <div class="policy-list">
+        <div class="policy-item" style="grid-template-columns:1fr auto;">
+          <div>
+            <h4>PDAC Official — Post-Convention Press Release</h4>
+            <p>Primary source. PDAC President Karen Rees, final attendance numbers (32,155), summary of convention themes. Newsfile Corp and PDAC.ca. March 4, 2026.</p>
+          </div>
+          <a class="source-badge" href="https://pdac.ca/about-pdac/news-publications/press-releases/pdac-2026-reflects-growing-global-momentum-for-mineral-exploration-and-development" target="_blank">↗ Open</a>
+        </div>
+        <div class="policy-item" style="grid-template-columns:1fr auto;">
+          <div>
+            <h4>Government of Canada — Minister Hodgson PDAC Announcements</h4>
+            <p>Canada.ca. Full details on $1.5B infrastructure fund, $2B sovereign fund, $165M project investments, $40M digital core library, Mine Permit Navigator, 30 critical mineral partnerships. March 3, 2026.</p>
+          </div>
+          <a class="source-badge" href="https://www.canada.ca/en/natural-resources-canada/news/2026/03/canada-charts-a-decisive-path-for-mining-at-pdac-2026.html" target="_blank">↗ Open</a>
+        </div>
+        <div class="policy-item" style="grid-template-columns:1fr auto;">
+          <div>
+            <h4>RBC Climate Action Institute — "7 Takeaways from PDAC"</h4>
+            <p>Independent analysis by RBC's energy/critical minerals team. Covers US-Canada strategic divergence, copper thesis, China paradox, refining gap, and focus strategy. March 6, 2026.</p>
+          </div>
+          <a class="source-badge" href="https://www.rbc.com/en/thought-leadership/climate-action-institute/energy-reports/critical-conversations-seven-takeaways-from-pdac/" target="_blank">↗ Open</a>
+        </div>
+        <div class="policy-item" style="grid-template-columns:1fr auto;">
+          <div>
+            <h4>Bennett Jones — "Optimism Abounds at PDAC 2026"</h4>
+            <p>Senior mining lawyers report from 3 panel discussions: Canadian mining landscape, copper/gold markets, and regulatory acceleration (Bill C-5, Major Projects Office). March 2026.</p>
+          </div>
+          <a class="source-badge" href="https://www.bennettjones.com/Insights/Blogs/Optimism-Abounds-at-PDAC-2026-and-Bennett-Jones-Panels" target="_blank">↗ Open</a>
+        </div>
+        <div class="policy-item" style="grid-template-columns:1fr auto;">
+          <div>
+            <h4>Yahoo Finance / Financial Post — Vale CEO Keynote</h4>
+            <p>Coverage of Gustavo Pimenta's opening keynote on social licence to operate, Colin Hamilton (Teck) on copper acceleration, World Gold Council's Joseph Cavatoni on gold drivers. March 1, 2026.</p>
+          </div>
+          <a class="source-badge" href="https://finance.yahoo.com/news/mining-industry-golden-opportunity-prove-134953867.html" target="_blank">↗ Open</a>
+        </div>
+        <div class="policy-item" style="grid-template-columns:1fr auto;">
+          <div>
+            <h4>BNN Bloomberg — Eira Thomas (North Arrow Minerals) Interview</h4>
+            <p>On-floor PDAC interview. Capital trickle-down to juniors, Botswana exploration, gold rally driving exploration financing, sentiment shift ("mining is cool again"). March 2, 2026.</p>
+          </div>
+          <a class="source-badge" href="https://www.bnnbloomberg.ca/investing/investor-outlook/2026/03/02/investor-outlook-gold-rally-fuels-botswana-exploration-push-at-pdac/" target="_blank">↗ Open</a>
+        </div>
+        <div class="policy-item" style="grid-template-columns:1fr auto;">
+          <div>
+            <h4>J.P. Morgan Global Research — Gold Price Forecast</h4>
+            <p>Institutional forecast: $5,055/oz average by Q4 2026, $5,400 by end-2027. Central bank demand model. Quarterly demand/price relationship. Published late 2025 / early 2026.</p>
+          </div>
+          <a class="source-badge" href="https://www.jpmorgan.com/insights/global-research/commodities/gold-prices" target="_blank">↗ Open</a>
+        </div>
+        <div class="policy-item" style="grid-template-columns:1fr auto;">
+          <div>
+            <h4>J.P. Morgan — Critical Minerals Demand Outlook</h4>
+            <p>Lithium +16% YoY demand, copper +2.6% YoY, EV vs ESS breakdown, green technology demand drivers. 2026 critical minerals outlook.</p>
+          </div>
+          <a class="source-badge" href="https://www.jpmorgan.com/insights/global-research/commodities/critical-minerals" target="_blank">↗ Open</a>
+        </div>
+        <div class="policy-item" style="grid-template-columns:1fr auto;">
+          <div>
+            <h4>Lexology — "PDAC 2026: A Moment of Opportunity"</h4>
+            <p>Legal industry analysis: M&A activity, flow-through shares, CSA comment process, dual-listing trend, regulatory reform assessment. March 5, 2026.</p>
+          </div>
+          <a class="source-badge" href="https://www.lexology.com/library/detail.aspx?g=49f80198-5479-4cd9-9688-97e60086ab02" target="_blank">↗ Open</a>
+        </div>
+        <div class="policy-item" style="grid-template-columns:1fr auto;">
+          <div>
+            <h4>Minister Tim Hodgson — Full PDAC Keynote Speech</h4>
+            <p>Canada.ca full text. All specific investment announcements, Mine Permit Navigator, "One Project One Review", Anyox hydro, Nunavut hybrid power. March 3, 2026.</p>
+          </div>
+          <a class="source-badge" href="https://www.canada.ca/en/natural-resources-canada/news/2026/03/the-honourable-tim-hodgson-minister-of-energy-and-natural-resources-domestic-announcements-prospectors--developers-association-of-canada-pdac-conve.html" target="_blank">↗ Open</a>
+        </div>
+        <div class="policy-item" style="grid-template-columns:1fr auto;">
+          <div>
+            <h4>The Oregon Group — Silver Deficit Analysis</h4>
+            <p>Structural analysis: 5 consecutive deficit years, supply inelasticity (71% byproduct), AI hardware demand for silver, AISC cost increases, 18-year mine build timeline. Dec 2025.</p>
+          </div>
+          <a class="source-badge" href="https://theoregongroup.com/commodities/gold/can-silver-hit-150-in-2026/" target="_blank">↗ Open</a>
+        </div>
+        <div class="policy-item" style="grid-template-columns:1fr auto;">
+          <div>
+            <h4>Mining.com.au — PDAC Opens Amid Surging Metals</h4>
+            <p>Day 1 coverage: gold at $5,690/oz, silver at $112/oz (amid Iran conflict), Investment Leaders Forum summary with Willem Middelkoop (Commodity Discovery Fund). March 1, 2026.</p>
+          </div>
+          <a class="source-badge" href="https://mining.com.au/pdac-2026-opens-amid-global-tension-and-surging-metals/" target="_blank">↗ Open</a>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        <strong>Disclaimer:</strong> This dashboard is a curated synthesis of publicly available information from PDAC 2026 (March 1–4, 2026) sourced from official releases, institutional analysis, and credible industry publications. All data reflects information available as of the convention dates. Commodity prices cited were spot prices during the event and will have changed. This is not investment advice. All sources are linked directly — readers are encouraged to consult primary sources and qualified professionals before making investment or strategic decisions. Dashboard compiled March 2026.
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+function navigate(id) {
+  // Update sections
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('section-' + id);
+  if (target) target.classList.add('active');
+
+  // Update nav
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.trim().toLowerCase().includes(id.replace('-', ' ').toLowerCase()) ||
+        (id === 'overview' && n.textContent.includes('Overview')) ||
+        (id === 'commodities' && n.textContent.includes('Commodity')) ||
+        (id === 'supplydemand' && n.textContent.includes('Supply')) ||
+        (id === 'policy' && n.textContent.includes('Policy')) ||
+        (id === 'technology' && n.textContent.includes('Technology')) ||
+        (id === 'geopolitics' && n.textContent.includes('Geopolit')) ||
+        (id === 'actions-miners' && n.textContent.includes('Mining Companies')) ||
+        (id === 'actions-investors' && n.textContent.includes('Investors')) ||
+        (id === 'rbc' && n.textContent.includes('RBC')) ||
+        (id === 'sources' && n.textContent.includes('Sources'))
+    ) {
+      n.classList.add('active');
+    }
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleCard(card) {
+  const wasExpanded = card.classList.contains('expanded');
+  // Close all in same grid
+  card.closest('.insights-grid, .actions-grid')?.querySelectorAll('.insight-card').forEach(c => c.classList.remove('expanded'));
+  if (!wasExpanded) card.classList.add('expanded');
+}
+
+function switchTab(btn, tabId) {
+  const parent = btn.closest('.section');
+  parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  parent.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const tab = document.getElementById(tabId);
+  if (tab) tab.classList.add('active');
+}
+</script>
+</body>
+</html>
